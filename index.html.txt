@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>จองโต๊ะ</title>
+
+<style>
+body {
+    font-family: sans-serif;
+    text-align: center;
+    background: #eee;
+}
+
+h2 {
+    margin-top: 20px;
+}
+
+input {
+    padding: 10px;
+    margin: 10px;
+}
+
+/* layout 4 แถว (แถว 1-4) */
+.container {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    margin-top: 30px;
+}
+
+/* แต่ละแถว */
+.column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ที่นั่งคู่ */
+.pair {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+/* ที่นั่ง */
+.seat {
+    width: 50px;
+    height: 80px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+/* สี */
+.orange { background: #ff7a1a; }
+.green { background: #6ecb5a; }
+
+/* เมื่อจองแล้ว */
+.booked {
+    background: #999 !important;
+    cursor: not-allowed;
+}
+</style>
+
+</head>
+<body>
+
+<h2>🎫 จองที่นั่ง</h2>
+<input type="text" id="name" placeholder="ใส่ชื่อเล่น">
+
+<div class="container" id="room"></div>
+
+<script>
+const room = document.getElementById("room");
+const nameInput = document.getElementById("name");
+
+// โหลดข้อมูลที่เคยจอง
+let bookedData = JSON.parse(localStorage.getItem("seats")) || {};
+
+// สร้าง 4 แถว
+for (let col = 4; col >= 1; col--) {
+
+    let column = document.createElement("div");
+    column.className = "column";
+
+    let title = document.createElement("h3");
+    title.innerText = "แถว " + col;
+    column.appendChild(title);
+
+    // แต่ละแถวมี 6 คู่
+    for (let row = 1; row <= 5; row++) {
+
+        let pair = document.createElement("div");
+        pair.className = "pair";
+
+        ["L","R"].forEach(side => {
+            let seat = document.createElement("div");
+
+            let id = `r${col}-${row}-${side}`;
+            seat.className = "seat " + (side === "L" ? "orange" : "green");
+
+            // ถ้าเคยจองแล้ว
+            if (bookedData[id]) {
+                seat.classList.add("booked");
+                seat.innerText = bookedData[id];
+            }
+
+            seat.onclick = () => {
+                if (seat.classList.contains("booked")) {
+                    alert("ที่นั่งนี้ถูกจองแล้ว");
+                    return;
+                }
+
+                let name = nameInput.value;
+                if (!name) {
+                    alert("ใส่ชื่อก่อน!");
+                    return;
+                }
+
+                seat.classList.add("booked");
+                seat.innerText = name;
+
+                bookedData[id] = name;
+                localStorage.setItem("seats", JSON.stringify(bookedData));
+            };
+
+            pair.appendChild(seat);
+        });
+
+        column.appendChild(pair);
+    }
+
+    room.appendChild(column);
+}
+</script>
+
+</body>
+</html>
